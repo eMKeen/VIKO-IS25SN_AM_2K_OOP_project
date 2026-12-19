@@ -1,0 +1,7 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Project Path="TetraMaze.vcxproj" Id="c580d2a2-8fd5-4cb5-ab14-57096ba22094" />
+</Solution>
