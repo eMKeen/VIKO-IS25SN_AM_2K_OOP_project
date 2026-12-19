@@ -30,6 +30,40 @@ int CTetroBase::getHeight() const {
 	return static_cast<int>(_shape.size());
 }
 
+void CTetroBase::rotate() {
+
+	int _y = getHeight();
+	int _x = getWidth();
+	vector<vector<bool>> _tempShape(_x, vector<bool>(_y, false));
+
+	for (int i = 0; i < _y; i++) {
+		for (int j = 0; j < _x; j++) {
+			_tempShape[j][_y - 1 - i] = _shape[i][j];
+		}
+	}
+
+	_shape = _tempShape;
+}
+
+void CTetroBase::mirror() {
+
+	int _y = getHeight();
+	int _x = getWidth();
+	vector<vector<bool>> _tempShape(_y, vector<bool>(_x, false));
+
+	for (int i = 0; i < _y; i++) {
+		for (int j = 0; j < _x; j++) {
+			_tempShape[_y - 1 - i][j] = _shape[i][j];
+		}
+	}
+
+	_shape = _tempShape;
+}
+
+bool CTetroBase::operator==(const CTetroBase& _other) const {
+	return _shape == _other._shape;
+}
+
 //>-------------------Tetromino shapes------------------
 CTetrominoI::CTetrominoI() 
 	: CTetroBase("I", {
@@ -60,6 +94,7 @@ CTetrominoS::CTetrominoS()
 }
 
 
+//>-------------------Friends------------------
 ostream& operator<<(ostream& _out, const CTetroBase& _figure) {
 	_out << _figure._name << " ["
 		<< _figure.getWidth() << "x"

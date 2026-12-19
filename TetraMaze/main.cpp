@@ -29,10 +29,18 @@ int main() {
 	//cout << _figureS.getWidth() << endl;
 	//cout << _figureS.getHeight() << endl;
 
-	cout << _figureI << endl;
-	cout << _figureT << endl;
+	//cout << _figureI << endl;
+	//cout << _figureT << endl;
+	//cout << _figureL << endl;
+	//cout << _figureS << endl;
+
+	
 	cout << _figureL << endl;
-	cout << _figureS << endl;
+
+	for (int _i = 0; _i < 4; _i++) {
+		_figureL.rotate();
+		cout << _figureL << endl;
+	}
 
 	return 0;
 }

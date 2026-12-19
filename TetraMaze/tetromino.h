@@ -26,6 +26,7 @@ public:
 	friend ostream& operator<<(ostream& _out,
 		const CTetroBase& _figure);
 
+	void rotate();
 };
 
 class CTetrominoI : public CTetroBase {
