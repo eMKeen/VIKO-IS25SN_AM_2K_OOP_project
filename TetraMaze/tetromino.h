@@ -1,6 +1,7 @@
 #pragma once
 #include <vector>
 #include <string>
+#include <iostream>
 
 using namespace std;
 
@@ -21,6 +22,9 @@ public:
 
 	int getWidth() const;
 	int getHeight() const;
+
+	friend ostream& operator<<(ostream& _out,
+		const CTetroBase& _figure);
 
 };
 

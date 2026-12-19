@@ -1,6 +1,6 @@
 #include "tetromino.h"
 
-//BASE
+//>-------------------Base tetromino-------------------
 CTetroBase::CTetroBase(const string& _shapeName, 
 						const vector<vector<bool>>& _initialShape)
 	: _shape(_initialShape), _name(_shapeName) {
@@ -30,7 +30,7 @@ int CTetroBase::getHeight() const {
 	return static_cast<int>(_shape.size());
 }
 
-//TETRAMINO
+//>-------------------Tetromino shapes------------------
 CTetrominoI::CTetrominoI() 
 	: CTetroBase("I", {
 		{ 0, 0, 0, 0 }
@@ -54,7 +54,23 @@ CTetrominoL::CTetrominoL()
 
 CTetrominoS::CTetrominoS()
 	: CTetroBase("S", {
-		{1, 0, 0},
-		{0, 0, 1}
+		{ 1, 0, 0 },
+		{ 0, 0, 1 }
 	}) {
+}
+
+
+ostream& operator<<(ostream& _out, const CTetroBase& _figure) {
+	_out << _figure._name << " ["
+		<< _figure.getWidth() << "x"
+		<< _figure.getHeight() << "]" << endl;
+
+	for (const auto& _row : _figure._shape) {
+		for (bool _cell : _row) {
+			_out << _cell << " ";
+		}
+		_out << endl;
+	}
+
+	return _out;
 }
