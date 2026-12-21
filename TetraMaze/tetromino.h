@@ -5,10 +5,24 @@
 
 using namespace std;
 
+enum class EDirection {
+	UP,
+	RIGHT,
+	DOWN,
+	LEFT
+};
+
+struct SConnection {
+	int _x;
+	int _y;
+	EDirection _direction;
+};
+
 class CTetroBase {
 private:
 	vector<vector<bool>> _shape;
 	string _name;
+	vector<SConnection> _connections;
 
 protected:
 	CTetroBase(const string& _shapeName,
@@ -27,7 +41,11 @@ public:
 		const CTetroBase& _figure);
 
 	void rotate();
+	void mirror();
+
+	bool operator==(const CTetroBase& _other) const;
 };
+
 
 class CTetrominoI : public CTetroBase {
 public:
@@ -35,17 +53,20 @@ public:
 
 };
 
+
 class CTetrominoT : public CTetroBase {
 public:
 	CTetrominoT();
 
 };
 
+
 class CTetrominoL : public CTetroBase {
 public:
 	CTetrominoL();
 
 };
+
 
 class CTetrominoS : public CTetroBase {
 public:
