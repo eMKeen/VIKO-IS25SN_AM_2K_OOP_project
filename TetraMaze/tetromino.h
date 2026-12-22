@@ -12,6 +12,8 @@ enum class EDirection {
 	LEFT
 };
 
+ostream& operator<<(ostream& _out, EDirection _direction);
+
 struct SConnection {
 	int _x;
 	int _y;
@@ -24,6 +26,10 @@ private:
 	string _name;
 	vector<SConnection> _connections;
 
+	bool isPassage(int _x, int _y) const;
+	int countNeighbours(int _x, int _y) const;
+	void findConnections();
+
 protected:
 	CTetroBase(const string& _shapeName,
 		const vector<vector<bool>>& _initialShape);
@@ -33,6 +39,7 @@ public:
 
 	const vector<vector<bool>>& getShape() const;
 	const string& getName() const;
+	const vector<SConnection>& getConnections() const;
 
 	int getWidth() const;
 	int getHeight() const;

@@ -35,12 +35,21 @@ int main() {
 	//cout << _figureS << endl;
 
 	
-	cout << _figureL << endl;
+	cout << _figureT << endl;
 
 	for (int _i = 0; _i < 4; _i++) {
-		_figureL.rotate();
-		cout << _figureL << endl;
+
+		for (const auto& _connection : _figureT.getConnections()) {
+			cout << "X: " << _connection._x
+				<< " Y: " << _connection._y
+				<< " Direction: " << _connection._direction
+				<< '\n';
+		}
+
+		_figureT.rotate();
+		cout << '\n';
+		cout << _figureT << endl;
 	}
 
-	return 0;
+		return 0;
 }

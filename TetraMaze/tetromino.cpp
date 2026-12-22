@@ -4,6 +4,7 @@
 CTetroBase::CTetroBase(const string& _shapeName, 
 						const vector<vector<bool>>& _initialShape)
 	: _shape(_initialShape), _name(_shapeName) {
+	findConnections();
 }
 
 const vector<vector<bool>>& CTetroBase::getShape() const {
@@ -12,6 +13,10 @@ const vector<vector<bool>>& CTetroBase::getShape() const {
 
 const string& CTetroBase::getName() const {
 	return _name;
+}
+
+const vector<SConnection>& CTetroBase::getConnections() const {
+	return _connections;
 }
 
 int CTetroBase::getWidth() const {
@@ -43,6 +48,7 @@ void CTetroBase::rotate() {
 	}
 
 	_shape = _tempShape;
+	findConnections();
 }
 
 void CTetroBase::mirror() {
@@ -58,10 +64,82 @@ void CTetroBase::mirror() {
 	}
 
 	_shape = _tempShape;
+	findConnections();
 }
 
 bool CTetroBase::operator==(const CTetroBase& _other) const {
 	return _shape == _other._shape;
+}
+
+
+//>-------------------Shepe analyzer------------------
+bool CTetroBase::isPassage(int _x, int _y) const {
+	if (_x < 0 || _y < 0 ||
+		_x >= getWidth() || _y >= getHeight()) {
+		return false;
+	}
+
+	return !_shape[_y][_x];
+}
+
+int CTetroBase::countNeighbours(int _x, int _y) const {
+	return
+		isPassage(_x, _y - 1) +
+		isPassage(_x + 1, _y) +
+		isPassage(_x, _y + 1) +
+		isPassage(_x - 1, _y);
+}
+
+void CTetroBase::findConnections() {
+	_connections.clear();
+
+	for (int _y = 0; _y < getHeight(); _y++) {
+		for (int _x = 0; _x < getWidth(); _x++) {
+
+			if (isPassage(_x, _y) && countNeighbours(_x, _y) == 1) {
+
+				if (!isPassage(_x, _y - 1) && countNeighbours(_x, _y - 1) == 1) {
+					_connections.push_back({ _x, _y, EDirection::UP });
+				}
+
+				if (!isPassage(_x, _y + 1) && countNeighbours(_x, _y + 1) == 1) {
+					_connections.push_back({ _x, _y, EDirection::DOWN });
+				}
+
+				if (!isPassage(_x + 1, _y) && countNeighbours(_x + 1, _y) == 1) {
+					_connections.push_back({ _x, _y, EDirection::RIGHT });
+				}
+
+				if (!isPassage(_x - 1, _y) && countNeighbours(_x - 1, _y) == 1) {
+					_connections.push_back({ _x, _y, EDirection::LEFT });
+				}
+
+			}
+		}
+	}
+}
+
+ostream& operator<<(ostream& _out, EDirection _direction) {
+
+	switch (_direction) {
+	case EDirection::UP:
+		_out << "UP";
+		break;
+	case EDirection::RIGHT:
+		_out << "RIGHT";
+		break;
+	case EDirection::DOWN:
+		_out << "DOWN";
+		break;
+	case EDirection::LEFT:
+		_out << "LEFT";
+		break;
+	default:
+		_out << "UNKNOWN";
+		break;
+	}
+
+	return _out;
 }
 
 //>-------------------Tetromino shapes------------------
