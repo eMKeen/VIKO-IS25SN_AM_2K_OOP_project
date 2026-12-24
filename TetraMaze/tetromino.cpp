@@ -171,6 +171,40 @@ CTetrominoS::CTetrominoS()
 	}) {
 }
 
+//>-------------------Catalogue------------------
+
+const vector<CTetroBase>& CTetroCatalog::getFigures() const {
+	return _figures;
+}
+
+void CTetroCatalog::addUnique(const CTetroBase& _figure) {
+	auto _it = find(_figures.begin(), _figures.end(), _figure);
+
+	if (_it == _figures.end()) {
+		_figures.push_back(_figure);
+	}
+}
+
+void CTetroCatalog::generateOrientations(CTetroBase _figure) {
+
+	for (int i = 0; i < 2; i++) {
+		for (int j = 0; j < 4; j++) {
+
+			addUnique(_figure);
+			_figure.rotate();
+		}
+
+		_figure.mirror();
+	}
+}
+
+CTetroCatalog::CTetroCatalog() {
+	generateOrientations(CTetrominoI());
+	generateOrientations(CTetrominoT());
+	generateOrientations(CTetrominoL());
+	generateOrientations(CTetrominoS());
+}
+
 
 //>-------------------Friends------------------
 ostream& operator<<(ostream& _out, const CTetroBase& _figure) {

@@ -2,6 +2,7 @@
 #include <vector>
 #include <string>
 #include <iostream>
+#include <algorithm>
 
 using namespace std;
 
@@ -78,5 +79,20 @@ public:
 class CTetrominoS : public CTetroBase {
 public:
 	CTetrominoS();
+
+};
+
+
+class CTetroCatalog {
+private:
+	vector<CTetroBase> _figures;
+
+	void generateOrientations(CTetroBase _figure);
+	void addUnique(const CTetroBase& _figure);
+
+public:
+	CTetroCatalog();
+
+	const vector<CTetroBase>& getFigures() const;
 
 };
