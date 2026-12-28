@@ -93,3 +93,210 @@ CMazeGenerator::CMazeGenerator(CMaze& _targetMaze,
 	: _maze(_targetMaze), _catalog(_tetroCatalog) {
 
 }
+
+void CMazeGenerator::placeFigure(const CTetroBase& _figure,
+	const SPosition& _position) {
+
+	const auto& _shape = _figure.getShape();
+	const int _height = _figure.getHeight();
+	const int _width = _figure.getWidth();
+
+	for (int _y = 0; _y < _height; _y++) {
+		for (int _x = 0; _x < _width; _x++) {
+			if (!_shape[_y][_x]) {
+				_maze.setCell(_position._x + _x, _position._y + _y, false);
+			}
+		}
+	}
+}
+
+bool CMazeGenerator::isEndReached(const CTetroBase& _figure,
+	const SPosition& _position) const {
+
+	const auto& _shape = _figure.getShape();
+	const int _finishZoneX = _maze.getWidth() - 2;
+
+	for (int _y = 0; _y < _figure.getHeight(); _y++) {
+		for (int _x = 0; _x < _figure.getWidth(); _x++) {
+
+			if (_shape[_y][_x]) {
+				continue;
+			}
+
+			const int _globalX = _position._x + _x;
+			const int _globalY = _position._y + _y;
+
+			if (_globalX >= _finishZoneX &&
+				_maze.isInside(_globalX, _globalY)) {
+				return true;
+			}
+		}
+	}
+
+	return false;
+}
+
+bool CMazeGenerator::createFinish(const CTetroBase& _figure,
+	const SPosition& _position) {
+
+	const int _finishX = _maze.getWidth() - 1;
+	const int _previousX = _finishX - 1;
+
+	const int _startY = _position._y;
+	const int _endY = _startY + _figure.getHeight();
+
+	vector<int> _finishCandidates;
+
+	for (int _y = _startY; _y < _endY; _y++) {
+
+		if (_maze.isPassage(_previousX, _y)) {
+			_finishCandidates.push_back(_y);
+		}
+
+		_maze.setCell(_finishX, _y, true);
+	}
+
+	if (_finishCandidates.empty()) {
+		return false;
+	}
+
+	const int _lastIndex =
+		static_cast<int>(_finishCandidates.size()) - 1;
+
+	const int _randomIndex = _random.getNumber(0, _lastIndex);
+
+	const SPosition _finishPosition{
+		_finishX,
+		_finishCandidates[_randomIndex]
+	};
+
+	_maze.setFinish(_finishPosition);
+
+	return true;
+}
+
+EDirection CMazeGenerator::getOppositeDirection(
+	EDirection _direction) const {
+
+	switch (_direction) {
+	case EDirection::UP:
+		return EDirection::DOWN;
+	case EDirection::RIGHT:
+		return EDirection::LEFT;
+	case EDirection::DOWN:
+		return EDirection::UP;
+	case EDirection::LEFT:
+		return EDirection::RIGHT;
+	}
+
+	throw invalid_argument("Invalid direction.");
+}
+
+SPosition CMazeGenerator::calculatePosition(
+	const SConnection& _current,
+	const SConnection& _entry) const {
+
+	SPosition _position{
+		_current._x - _entry._x,
+		_current._y - _entry._y
+	};
+
+	switch (_current._direction) {
+	case EDirection::UP:
+		--_position._y;
+		break;
+	case EDirection::RIGHT:
+		++_position._x;
+		break;
+	case EDirection::DOWN:
+		++_position._y;
+		break;
+	case EDirection::LEFT:
+		--_position._x;
+		break;
+	default:
+		throw invalid_argument("Invalid direction.");
+	}
+
+	return _position;
+}
+
+bool CMazeGenerator::canPlaceFigure(
+	const CTetroBase& _figure,
+	const SConnection& _current,
+	const SConnection& _entry,
+	SPosition& _result) const {
+
+	if (!_maze.isPassage(_current._x, _current._y)) {
+		return false;
+	}
+	if (_entry._direction !=
+		getOppositeDirection(_current._direction)) {
+		return false;
+	}
+
+	const SPosition _position =
+		calculatePosition(_current, _entry);
+
+	const auto& _shape = _figure.getShape();
+
+	const int _width = _maze.getWidth();
+	const int _height = _maze.getHeight();
+
+	bool _entryConnected = false;
+
+	for (int _y = 0; _y < _figure.getHeight(); _y++) {
+		for (int _x = 0; _x < _figure.getWidth(); _x++) {
+			if (_shape[_y][_x]) {
+				continue;
+			}
+
+			const int _gx = _position._x + _x;
+			const int _gy = _position._y + _y;
+
+			if (_gx <= 0 || _gy < 0 || _gy >= _height) {
+				return false;
+			}
+			if (_gx >= _width) {
+				continue;
+			}
+			if (_maze.isPassage(_gx, _gy)) {
+				return false;
+			}
+
+			const int _neighbours =
+				_maze.isPassage(_gx, _gy - 1) +
+				_maze.isPassage(_gx + 1, _gy) +
+				_maze.isPassage(_gx, _gy + 1) +
+				_maze.isPassage(_gx - 1, _gy);
+
+			if (_x == _entry._x && _y == _entry._y) {
+				if (_neighbours != 1 || _gx == _width - 1) {
+					return false;
+				}
+
+				_entryConnected = true;
+			}
+			else if (_neighbours != 0) {
+				return false;
+			}
+		}
+	}
+
+	if (!_entryConnected) {
+		return false;
+	}
+
+	_result = _position;
+
+	return true;
+}
+
+//>-------------------Random Generator------------------
+
+int CRandomGenerator::getNumber(int _minValue, int _maxValue) {
+
+	uniform_int_distribution<int> _range(_minValue, _maxValue);
+
+	return _range(_engine);
+}

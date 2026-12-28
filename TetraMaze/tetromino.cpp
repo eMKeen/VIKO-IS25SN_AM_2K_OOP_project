@@ -198,11 +198,60 @@ void CTetroCatalog::generateOrientations(CTetroBase _figure) {
 	}
 }
 
+void CTetroCatalog::generateCandidates() {
+	_up.clear();
+	_right.clear();
+	_down.clear();
+	_left.clear();
+
+	for (size_t _i = 0; _i < _figures.size(); _i++) {
+		const auto& _connections = _figures[_i].getConnections();
+
+		for (size_t _j = 0; _j < _connections.size(); _j++) {
+			const SCandidate _candidate{ _i, _j };
+
+			switch (_connections[_j]._direction) {
+			case EDirection::UP:
+				_up.push_back(_candidate);
+				break;
+			case EDirection::RIGHT:
+				_right.push_back(_candidate);
+				break;
+			case EDirection::DOWN:
+				_down.push_back(_candidate);
+				break;
+			case EDirection::LEFT:
+				_left.push_back(_candidate);
+				break;
+			}
+		}
+	}
+}
+
+const vector<SCandidate>& CTetroCatalog::getCandidates(
+	EDirection _direction) const {
+
+	switch (_direction) {
+	case EDirection::UP:
+		return _up;
+	case EDirection::RIGHT:
+		return _right;
+	case EDirection::DOWN:
+		return _down;
+	case EDirection::LEFT:
+		return _left;
+	}
+
+	throw invalid_argument("Invalid direction.");
+}
+
 CTetroCatalog::CTetroCatalog() {
 	generateOrientations(CTetrominoI());
 	generateOrientations(CTetrominoT());
 	generateOrientations(CTetrominoL());
 	generateOrientations(CTetrominoS());
+
+	generateCandidates();
 }
 
 

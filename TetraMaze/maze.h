@@ -2,6 +2,7 @@
 #include "tetromino.h"
 #include <vector>
 #include <iostream>
+#include <random>
 
 using namespace std;
 
@@ -39,10 +40,19 @@ public:
 
 };
 
+class CRandomGenerator {
+private:
+	mt19937 _engine{ random_device{}() };
+
+public:
+	int getNumber(int _minValue, int _maxValue);
+};
+
 class CMazeGenerator {
 private:
 	CMaze& _maze;
 	const CTetroCatalog& _catalog;
+	CRandomGenerator _random;
 
 public:
 	CMazeGenerator(CMaze& _targetMaze,
@@ -51,4 +61,21 @@ public:
 	void placeFigure(const CTetroBase& _figure,
 		const SPosition& _position);
 
+	bool isEndReached(const CTetroBase& _figure,
+		const SPosition& _position) const;
+
+	bool createFinish(const CTetroBase& _figure,
+		const SPosition& _position);
+
+	EDirection getOppositeDirection(EDirection _direction) const;
+
+	SPosition calculatePosition(
+		const SConnection& _current,
+		const SConnection& _entry) const;
+
+	bool canPlaceFigure(
+		const CTetroBase& _figure,
+		const SConnection& _current,
+		const SConnection& _entry,
+		SPosition& _result) const;
 };

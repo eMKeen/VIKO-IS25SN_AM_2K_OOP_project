@@ -8,10 +8,10 @@ int main() {
 	SetConsoleOutputCP(CP_UTF8);
 	SetConsoleCP(CP_UTF8);
 
-	CTetrominoI _figureI;
-	CTetrominoT _figureT;
-	CTetrominoL _figureL;
-	CTetrominoS _figureS;
+	//CTetrominoI _figureI;
+	//CTetrominoT _figureT;
+	//CTetrominoL _figureL;
+	//CTetrominoS _figureS;
 
 	//cout << _figureI.getName() << endl;
 	//cout << _figureI.getWidth() << endl;
@@ -71,25 +71,63 @@ int main() {
 	//cout << "Bendras jungčių skaičius: "
 	//	<< _totalConnections << endl;
 
-	CMaze _maze(50, 5);
 
-	cout << "Plotis: " << _maze.getWidth() << endl;
-	cout << "Aukštis: " << _maze.getHeight() << endl;
+	CMaze _maze(50, 20);
+	CTetroCatalog _catalog;
+	CMazeGenerator _generator(_maze, _catalog);
 
-	SPosition _start{ 0, 2 };
-	SPosition _finish{ _maze.getWidth() - 1 , 3};
+	_maze.setStart({ 0, 2 });
 
-	_maze.setStart(_start);
-	_maze.setFinish(_finish);
+	SConnection _current{
+		0,
+		2,
+		EDirection::RIGHT
+	};
 
-	//Error checker
-	SPosition _error{ 0, 50 };
+	const auto _direction =	_generator.getOppositeDirection(_current._direction);
+	const auto& _candidates = _catalog.getCandidates(_direction);
 
-	_maze.setStart(_error);
-	_maze.setCell(0, 50, false);
-	_maze.setCell(5, 2, false);
+	for (const auto& _candidate : _candidates) {
+		const auto& _figure = _catalog.getFigures()[_candidate._figureIndex];
+		const auto& _entry = _figure.getConnections()[_candidate._connectionIndex];
 
-	cout << _maze << endl;
+		SPosition _position{ -1, -1 };
+
+		if (_generator.canPlaceFigure(
+			_figure,
+			_current,
+			_entry,
+			_position)) {
+
+			_generator.placeFigure(_figure, _position);
+
+			cout << _figure << endl;
+			cout << _maze << endl;
+
+			break;
+		}
+	}
+
+
+	//CTetroCatalog _catalog;
+
+	//cout << "Figures: "
+	//	<< _catalog.getFigures().size() << endl;
+
+	//cout << "UP: "
+	//	<< _catalog.getCandidates(EDirection::UP).size() << endl;
+
+	//cout << "RIGHT: "
+	//	<< _catalog.getCandidates(EDirection::RIGHT).size() << endl;
+
+	//cout << "DOWN: "
+	//	<< _catalog.getCandidates(EDirection::DOWN).size() << endl;
+
+	//cout << "LEFT: "
+	//	<< _catalog.getCandidates(EDirection::LEFT).size() << endl;
+
+
+
 
 		return 0;
 }

@@ -3,6 +3,7 @@
 #include <string>
 #include <iostream>
 #include <algorithm>
+#include <stdexcept>
 
 using namespace std;
 
@@ -82,17 +83,27 @@ public:
 
 };
 
+struct SCandidate {
+	size_t _figureIndex;
+	size_t _connectionIndex;
+};
 
 class CTetroCatalog {
 private:
 	vector<CTetroBase> _figures;
 
+	vector<SCandidate> _up;
+	vector<SCandidate> _right;
+	vector<SCandidate> _down;
+	vector<SCandidate> _left;
+
 	void generateOrientations(CTetroBase _figure);
 	void addUnique(const CTetroBase& _figure);
+	void generateCandidates();
 
 public:
 	CTetroCatalog();
 
 	const vector<CTetroBase>& getFigures() const;
-
+	const vector<SCandidate>& getCandidates(EDirection _direction) const;
 };
