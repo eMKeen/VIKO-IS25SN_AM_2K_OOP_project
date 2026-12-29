@@ -97,6 +97,7 @@ public:
 		SPosition& _position);
 
 	bool generateMainPath();
+	bool generate();
 
 	//>-----TEMP------
 	bool selectNextConnection(

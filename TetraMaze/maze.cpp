@@ -502,6 +502,23 @@ bool CMazeGenerator::generateMainPath() {
 
 }
 
+bool CMazeGenerator::generate() {
+
+	const int _maxAttempts = 3;
+
+	for (int _attempt = 0; _attempt < _maxAttempts; _attempt++) {
+
+		if (_attempt > 0) {
+			_maze = CMaze(_maze.getWidth(), _maze.getHeight());
+		}
+
+		if (generateMainPath()) {
+			return true;
+		}
+	}
+
+	return false;
+}
 
 //>-------------------Random Generator------------------
 

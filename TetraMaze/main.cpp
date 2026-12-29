@@ -8,8 +8,8 @@ int main() {
 	SetConsoleOutputCP(CP_UTF8);
 	SetConsoleCP(CP_UTF8);
 
-    int _globalX = 1600;
-    int _globalY = 300;
+    int _globalX = 500;
+    int _globalY = 150;
 
     //CMaze _maze(_globalX, _globalY);
     CTetroCatalog _catalog;
@@ -18,7 +18,7 @@ int main() {
     //const bool _result = _generator.generateMainPath();
     int _succeed = 0;
     int _fail = 0;
-    int _numberOfAttempts = 5000;
+    int _numberOfAttempts = 1000;
     //cout << _maze << endl;
 
     //if (_result) {
@@ -34,7 +34,7 @@ int main() {
         CMaze _maze(_globalX, _globalY);
         CMazeGenerator _generator(_maze, _catalog);
 
-        const bool _result = _generator.generateMainPath();
+        const bool _result = _generator.generate();
 
         if (_result) {
             _succeed++;
@@ -42,7 +42,8 @@ int main() {
         else {
             _fail++;
         };
-
+        cout << "Sėkmingai sugeneruotu: " << _succeed << " iš: " << _i << " || "
+             << "Ne sėkmingai sugeruotu: " << _fail << " iš: " << _i << endl;
     };
 
     cout << "Labirinto didis" << endl;
