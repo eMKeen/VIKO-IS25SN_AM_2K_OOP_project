@@ -408,6 +408,40 @@ bool CMazeGenerator::selectNextConnection(
 	return false;
 }
 
+bool CMazeGenerator::findAlternativeConnection(SConnection& _next) {
+
+	int _bestIndex = -1;
+	int _bestX = -1;
+
+	const int _size = static_cast<int>(_mainConnections.size());
+
+	for (int _i = 0; _i < _size; _i++) {
+
+		const auto& _connection = _mainConnections[_i];
+
+		if (_connection._direction != EDirection::RIGHT) {
+			continue;
+		}
+
+		if (_connection._x <= _bestX) {
+			continue;
+		}
+
+		if (hasValidCandidate(_connection)) {
+			_bestIndex = _i;
+			_bestX = _connection._x;
+		}
+	}
+
+	if (_bestIndex == -1) {
+		return false;
+	}
+
+	_next = _mainConnections[_bestIndex];
+	_mainConnections.erase(_mainConnections.begin() + _bestIndex);
+
+	return true;
+}
 
 bool CMazeGenerator::generateMainPath() {
 
@@ -437,7 +471,11 @@ bool CMazeGenerator::generateMainPath() {
 			_selected,
 			_position)) {
 
-			return false;
+			if (!findAlternativeConnection(_current)) {
+				return false;
+			}
+
+			continue;
 		}
 
 		const auto& _figure = _catalog.getFigures().at(_selected._figureIndex);
@@ -454,7 +492,9 @@ bool CMazeGenerator::generateMainPath() {
 			_position,
 			_next)) {
 
-			return false;
+			if (!findAlternativeConnection(_current)) {
+				return false;
+			}
 		}
 
 		_current = _next;

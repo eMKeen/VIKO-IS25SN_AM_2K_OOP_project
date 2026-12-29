@@ -62,7 +62,9 @@ private:
 
 	int _margin{ 0 };
 	vector<SConnection> _mainConnections;
+
 	bool hasValidCandidate(const SConnection& _exit) const;
+	bool findAlternativeConnection(SConnection& _next);
 
 public:
 	CMazeGenerator(CMaze& _targetMaze,
