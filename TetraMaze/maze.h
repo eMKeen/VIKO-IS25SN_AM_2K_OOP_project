@@ -3,6 +3,7 @@
 #include <vector>
 #include <iostream>
 #include <random>
+#include <algorithm>
 
 using namespace std;
 
@@ -46,6 +47,11 @@ private:
 
 public:
 	int getNumber(int _minValue, int _maxValue);
+
+	template <typename T>
+	void shuffleItems(vector<T>& _items) {
+		shuffle(_items.begin(), _items.end(), _engine);
+	}
 };
 
 class CMazeGenerator {
@@ -53,6 +59,10 @@ private:
 	CMaze& _maze;
 	const CTetroCatalog& _catalog;
 	CRandomGenerator _random;
+
+	int _margin{ 0 };
+	vector<SConnection> _mainConnections;
+	bool hasValidCandidate(const SConnection& _exit) const;
 
 public:
 	CMazeGenerator(CMaze& _targetMaze,
@@ -78,4 +88,18 @@ public:
 		const SConnection& _current,
 		const SConnection& _entry,
 		SPosition& _result) const;
+
+	bool tryPlaceNextFigure(
+		const SConnection& _current,
+		SCandidate& _selected,
+		SPosition& _position);
+
+	bool generateMainPath();
+
+	//>-----TEMP------
+	bool selectNextConnection(
+		const SCandidate& _selected,
+		const SPosition& _position,
+		SConnection& _next);
+
 };

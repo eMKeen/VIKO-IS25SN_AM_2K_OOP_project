@@ -92,6 +92,14 @@ CMazeGenerator::CMazeGenerator(CMaze& _targetMaze,
 	const CTetroCatalog& _tetroCatalog) 
 	: _maze(_targetMaze), _catalog(_tetroCatalog) {
 
+	for (const auto& _figure : _catalog.getFigures()) {
+		const int _size = 2 * _figure.getHeight();
+
+		if (_size > _margin) {
+			_margin = _size;
+		}
+	}
+
 }
 
 void CMazeGenerator::placeFigure(const CTetroBase& _figure,
@@ -291,6 +299,169 @@ bool CMazeGenerator::canPlaceFigure(
 
 	return true;
 }
+
+bool CMazeGenerator::tryPlaceNextFigure(
+	const SConnection& _current,
+	SCandidate& _selected,
+	SPosition& _position) {
+
+	const EDirection _direction = getOppositeDirection(_current._direction);
+	auto _candidates = _catalog.getCandidates(_direction);
+
+	_random.shuffleItems(_candidates);
+
+	for (const auto& _candidate : _candidates) {
+		const auto& _figure = _catalog.getFigures()[_candidate._figureIndex];
+		const auto& _entry = _figure.getConnections()[_candidate._connectionIndex];
+
+		if (canPlaceFigure(_figure, _current, _entry, _position)) {
+			placeFigure(_figure, _position);
+
+			_selected = _candidate;
+
+			return true;
+		}
+	}
+	return false;
+}
+
+
+bool CMazeGenerator::hasValidCandidate(
+	const SConnection& _exit) const {
+
+	const auto _direction = getOppositeDirection(_exit._direction);
+
+	for (const auto& _candidate : _catalog.getCandidates(_direction)) {
+		const auto& _figure = _catalog.getFigures().at(_candidate._figureIndex);
+		const auto& _entry = _figure.getConnections().at(_candidate._connectionIndex);
+
+		SPosition _testPosition{};
+
+		if (canPlaceFigure(
+			_figure,
+			_exit,
+			_entry,
+			_testPosition)) {
+
+			return true;
+		}
+	}
+
+	return false;
+}
+
+bool CMazeGenerator::selectNextConnection(
+	const SCandidate& _selected,
+	const SPosition& _position,
+	SConnection& _next) {
+
+	const auto& _figure = _catalog.getFigures().at(_selected._figureIndex);
+	const auto& _connections = _figure.getConnections();
+
+	vector<SConnection> _free;
+
+	for (size_t _i = 0; _i < _connections.size(); _i++) {
+		
+		if (_i == _selected._connectionIndex) {
+			continue;
+		}
+
+		SConnection _exit = _connections[_i];
+
+		_exit._x = _exit._x + _position._x;
+		_exit._y = _exit._y + _position._y;
+
+		_free.push_back(_exit);
+	}
+
+	_random.shuffleItems(_free);
+
+	for (size_t _i = 0; _i < _free.size(); _i++) {
+		const auto& _exit = _free[_i];
+
+		if (_exit._direction == EDirection::LEFT) {
+			continue;
+		}
+
+		const bool _nearEdge = _exit._y < _margin ||
+			_exit._y >= _maze.getHeight() - _margin;
+
+		if (_nearEdge && _exit._direction != EDirection::RIGHT) {
+			continue;
+		}
+
+		if (!hasValidCandidate(_exit)) {
+			continue;
+		}
+
+		_next = _exit;
+
+		for (size_t _j = 0; _j < _free.size(); _j++) {
+			if (_j != _i) {
+				_mainConnections.push_back(_free[_j]);
+			}
+		}
+
+		return true;
+	}
+
+	return false;
+}
+
+
+bool CMazeGenerator::generateMainPath() {
+
+	const int _heigt = _maze.getHeight();
+
+	if (_heigt <= 2 * _margin || _maze.getWidth() < 3) {
+		return false;
+	}
+
+	_mainConnections.clear();
+
+	const int _startY = _random.getNumber(_margin, _heigt - _margin - 1);
+
+	_maze.setStart({ 0, _startY });
+
+	SConnection _current{
+		0,
+		_startY,
+		EDirection::RIGHT };
+
+	while (true) {
+		SCandidate _selected{};
+		SPosition _position{};
+
+		if (!tryPlaceNextFigure(
+			_current,
+			_selected,
+			_position)) {
+
+			return false;
+		}
+
+		const auto& _figure = _catalog.getFigures().at(_selected._figureIndex);
+
+		if (isEndReached(_figure, _position)) {
+			
+			return createFinish(_figure, _position);
+		}
+
+		SConnection _next{};
+
+		if (!selectNextConnection(
+			_selected,
+			_position,
+			_next)) {
+
+			return false;
+		}
+
+		_current = _next;
+	}
+
+}
+
 
 //>-------------------Random Generator------------------
 
