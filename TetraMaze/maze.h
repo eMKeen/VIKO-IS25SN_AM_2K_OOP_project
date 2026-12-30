@@ -61,10 +61,14 @@ private:
 	CRandomGenerator _random;
 
 	int _margin{ 0 };
-	vector<SConnection> _mainConnections;
+	vector<SConnection> _availableConnections;
 
 	bool hasValidCandidate(const SConnection& _exit) const;
 	bool findAlternativeConnection(SConnection& _next);
+
+	vector<SConnection> getFreeConnections(
+		const SCandidate& _selected,
+		const SPosition& _position) const;
 
 public:
 	CMazeGenerator(CMaze& _targetMaze,
@@ -89,15 +93,19 @@ public:
 		const CTetroBase& _figure,
 		const SConnection& _current,
 		const SConnection& _entry,
-		SPosition& _result) const;
+		SPosition& _result,
+		bool _isBranch = false) const;
 
 	bool tryPlaceNextFigure(
 		const SConnection& _current,
 		SCandidate& _selected,
-		SPosition& _position);
+		SPosition& _position,
+		bool _isBranch = false);
 
 	bool generateMainPath();
 	bool generate();
+
+	void generateBranches();
 
 	//>-----TEMP------
 	bool selectNextConnection(

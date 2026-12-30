@@ -233,7 +233,8 @@ bool CMazeGenerator::canPlaceFigure(
 	const CTetroBase& _figure,
 	const SConnection& _current,
 	const SConnection& _entry,
-	SPosition& _result) const {
+	SPosition& _result,
+	bool _isBranch) const {
 
 	if (!_maze.isPassage(_current._x, _current._y)) {
 		return false;
@@ -263,6 +264,9 @@ bool CMazeGenerator::canPlaceFigure(
 			const int _gy = _position._y + _y;
 
 			if (_gx <= 0 || _gy < 0 || _gy >= _height) {
+				return false;
+			}
+			if (_isBranch && _gx > _width - 3) {
 				return false;
 			}
 			if (_gx >= _width) {
@@ -303,7 +307,8 @@ bool CMazeGenerator::canPlaceFigure(
 bool CMazeGenerator::tryPlaceNextFigure(
 	const SConnection& _current,
 	SCandidate& _selected,
-	SPosition& _position) {
+	SPosition& _position,
+	bool _isBranch) {
 
 	const EDirection _direction = getOppositeDirection(_current._direction);
 	auto _candidates = _catalog.getCandidates(_direction);
@@ -314,7 +319,13 @@ bool CMazeGenerator::tryPlaceNextFigure(
 		const auto& _figure = _catalog.getFigures()[_candidate._figureIndex];
 		const auto& _entry = _figure.getConnections()[_candidate._connectionIndex];
 
-		if (canPlaceFigure(_figure, _current, _entry, _position)) {
+		if (canPlaceFigure(
+			_figure,
+			_current,
+			_entry,
+			_position,
+			_isBranch)) {
+
 			placeFigure(_figure, _position);
 
 			_selected = _candidate;
@@ -355,24 +366,7 @@ bool CMazeGenerator::selectNextConnection(
 	const SPosition& _position,
 	SConnection& _next) {
 
-	const auto& _figure = _catalog.getFigures().at(_selected._figureIndex);
-	const auto& _connections = _figure.getConnections();
-
-	vector<SConnection> _free;
-
-	for (size_t _i = 0; _i < _connections.size(); _i++) {
-		
-		if (_i == _selected._connectionIndex) {
-			continue;
-		}
-
-		SConnection _exit = _connections[_i];
-
-		_exit._x = _exit._x + _position._x;
-		_exit._y = _exit._y + _position._y;
-
-		_free.push_back(_exit);
-	}
+	auto _free = getFreeConnections(_selected, _position);
 
 	_random.shuffleItems(_free);
 
@@ -398,11 +392,15 @@ bool CMazeGenerator::selectNextConnection(
 
 		for (size_t _j = 0; _j < _free.size(); _j++) {
 			if (_j != _i) {
-				_mainConnections.push_back(_free[_j]);
+				_availableConnections.push_back(_free[_j]);
 			}
 		}
 
 		return true;
+	}
+
+	for (const auto& _exit : _free) {
+		_availableConnections.push_back(_exit);
 	}
 
 	return false;
@@ -413,11 +411,11 @@ bool CMazeGenerator::findAlternativeConnection(SConnection& _next) {
 	int _bestIndex = -1;
 	int _bestX = -1;
 
-	const int _size = static_cast<int>(_mainConnections.size());
+	const int _size = static_cast<int>(_availableConnections.size());
 
 	for (int _i = 0; _i < _size; _i++) {
 
-		const auto& _connection = _mainConnections[_i];
+		const auto& _connection = _availableConnections[_i];
 
 		if (_connection._direction != EDirection::RIGHT) {
 			continue;
@@ -437,8 +435,8 @@ bool CMazeGenerator::findAlternativeConnection(SConnection& _next) {
 		return false;
 	}
 
-	_next = _mainConnections[_bestIndex];
-	_mainConnections.erase(_mainConnections.begin() + _bestIndex);
+	_next = _availableConnections[_bestIndex];
+	_availableConnections.erase(_availableConnections.begin() + _bestIndex);
 
 	return true;
 }
@@ -451,7 +449,7 @@ bool CMazeGenerator::generateMainPath() {
 		return false;
 	}
 
-	_mainConnections.clear();
+	_availableConnections.clear();
 
 	const int _startY = _random.getNumber(_margin, _heigt - _margin - 1);
 
@@ -502,6 +500,74 @@ bool CMazeGenerator::generateMainPath() {
 
 }
 
+vector<SConnection> CMazeGenerator::getFreeConnections(
+	const SCandidate& _selected,
+	const SPosition& _position) const {
+
+	const auto& _figure = _catalog.getFigures().at(_selected._figureIndex);
+	const auto& _connections = _figure.getConnections();
+
+	vector<SConnection> _free;
+
+	for (size_t _i = 0; _i < _connections.size(); _i++) {
+		if (_i == _selected._connectionIndex) {
+			continue;
+		}
+
+		SConnection _exit = _connections[_i];
+
+		_exit._x = _exit._x + _position._x;
+		_exit._y = _exit._y + _position._y;
+
+		if (_maze.isPassage(_exit._x, _exit._y)) {
+			_free.push_back(_exit);
+		}
+	}
+
+	return _free;
+}
+
+void CMazeGenerator::generateBranches() {
+
+	while (!_availableConnections.empty()) {
+
+		const int _last = static_cast<int>(_availableConnections.size()) - 1;
+		const int _index = _random.getNumber(0, _last);
+
+		vector<SConnection> _local{ _availableConnections[_index] };
+
+		_availableConnections[_index] = _availableConnections.back();
+		_availableConnections.pop_back();
+
+		while (!_local.empty()) {
+
+			const SConnection _current = _local.back();
+			_local.pop_back();
+
+			SCandidate _selected{};
+			SPosition _position{};
+
+			if (!tryPlaceNextFigure(
+				_current,
+				_selected,
+				_position,
+				true)) {
+				continue;
+			}
+
+			for (const auto& _exit : _local) {
+				_availableConnections.push_back(_exit);
+			}
+
+			_local = getFreeConnections(
+				_selected,
+				_position);
+
+			_random.shuffleItems(_local);
+		}
+	}
+}
+
 bool CMazeGenerator::generate() {
 
 	const int _maxAttempts = 3;
@@ -513,6 +579,8 @@ bool CMazeGenerator::generate() {
 		}
 
 		if (generateMainPath()) {
+
+			generateBranches();
 			return true;
 		}
 	}
