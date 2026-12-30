@@ -10,6 +10,8 @@ using namespace std;
 struct SPosition {
 	int _x;
 	int _y;
+
+	bool operator==(const SPosition& _other) const;
 };
 
 class CMaze {
@@ -38,6 +40,8 @@ public:
 
 	const SPosition& getStart() const;
 	const SPosition& getFinish() const;
+
+	int countPassages() const;
 
 };
 
@@ -69,6 +73,8 @@ private:
 	vector<SConnection> getFreeConnections(
 		const SCandidate& _selected,
 		const SPosition& _position) const;
+
+	int _mainPathLength{ 0 };
 
 public:
 	CMazeGenerator(CMaze& _targetMaze,
@@ -106,6 +112,8 @@ public:
 	bool generate();
 
 	void generateBranches();
+
+	int getMainPathLenght() const;
 
 	//>-----TEMP------
 	bool selectNextConnection(

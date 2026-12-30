@@ -8,8 +8,10 @@ int main() {
 	SetConsoleOutputCP(CP_UTF8);
 	SetConsoleCP(CP_UTF8);
 
-    int _globalX = 1600;
-    int _globalY = 600;
+    /*
+
+    int _globalX = 100;
+    int _globalY = 25;
 
     //CMaze _maze(_globalX, _globalY);
     CTetroCatalog _catalog;
@@ -18,7 +20,7 @@ int main() {
     //const bool _result = _generator.generateMainPath();
     int _succeed = 0;
     int _fail = 0;
-    int _numberOfAttempts = 5;
+    int _numberOfAttempts = 1;
     //cout << _maze << endl;
 
     //if (_result) {
@@ -51,6 +53,9 @@ int main() {
 
     _globalStart = chrono::steady_clock::now();
 
+    int _mainPassage = 0;
+    int _mazePassage = 0;
+
     for (int _i = 0; _i < _numberOfAttempts; _i++) {
         CMaze _maze(_globalX, _globalY);
         CMazeGenerator _generator(_maze, _catalog);
@@ -60,6 +65,11 @@ int main() {
         if (_generator.generate()) {
             _end = chrono::steady_clock::now();
             _succeed++;
+
+            _mainPassage = _generator.getMainPathLenght();
+            _mazePassage = _maze.countPassages();
+
+            cout << _maze << endl;
         }
         else {
             _end = chrono::steady_clock::now();
@@ -85,8 +95,65 @@ int main() {
     cout << "Sėkmingai sugeneruotu: " << _succeed << " iš: " << _numberOfAttempts << endl;
     cout << "Ne sėkmingai sugeruotu: " << _fail << " iš: " << _numberOfAttempts << endl;
 
-    cout << "Vidurinis bandimų generavimo laikas: " << _averangeTime << "ms" << endl;
+    cout << "Vidutinis bandimų generavimo laikas: " << _averangeTime << "ms" << endl;
     cout << "Visų bandimų generavimo laikas: " << _duration << endl;
+
+    cout << "Pagrindinio kelio ilgis: " << _mainPassage << " langleių" << endl;
+    cout << "Viso labirinto ilgis: " << _mazePassage << " langelių" << endl;
+
+
+    */
+    int _globalX = 200;
+    int _globalY = 100;
+
+    CMaze _maze(_globalX, _globalY);
+    CTetroCatalog _catalog;
+    CMazeGenerator _generator(_maze, _catalog);
+
+    if (!_generator.generate()) {
+        cout << "Nepavyko sugeneruoti labirinto." << endl;
+        return 1;
+    }
+
+    CPlayer _player(_maze);
+    CCamera _camera(_player.getPosition());
+    CRender _render(_maze, _player, _camera);
+
+    _render.draw();
+
+    Sleep(1000);
+    system("cls");
+
+    _player.move(EDirection::RIGHT);
+    _camera.update(_player.getPosition());
+    _render.draw();
+
+    Sleep(1000);
+    system("cls");
+
+    _player.move(EDirection::UP);
+    _camera.update(_player.getPosition());
+    _render.draw();
+
+    Sleep(1000);
+    system("cls");
+
+    _player.move(EDirection::DOWN);
+    _camera.update(_player.getPosition());
+    _render.draw();
+
+    Sleep(1000);
+    system("cls");
+
+    _player.move(EDirection::LEFT);
+    _camera.update(_player.getPosition());
+    _render.draw();
+
+    cout << endl;
+    cout << endl;
+
+    cout << "Žaidejo X: " << _player.getPosition()._x << " Y: " << _player.getPosition()._y << endl;
+    cout << "Kamera X: " << _camera.getPosition()._x << " Y: " << _camera.getPosition()._y << endl;
 
 
 		return 0;

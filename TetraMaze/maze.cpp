@@ -70,6 +70,28 @@ const SPosition& CMaze::getFinish() const {
 	return _finish;
 }
 
+int CMaze::countPassages() const {
+	
+	int _counter = 0;
+
+	for (const auto& _row : _grid) {
+		for (bool _cell : _row) {
+
+			if (!_cell) {
+				_counter++;
+			}
+		}
+	}
+
+	return _counter;
+}
+
+bool SPosition::operator==(const SPosition& _other) const {
+
+	return _x == _other._x && _y == _other._y;
+
+}
+
 //>-------------------Friends------------------
 ostream& operator<<(ostream& _out, const CMaze& _maze) {
 	_out << "Maze: ["
@@ -580,12 +602,19 @@ bool CMazeGenerator::generate() {
 
 		if (generateMainPath()) {
 
+			_mainPathLength = _maze.countPassages();
+
 			generateBranches();
 			return true;
 		}
 	}
 
 	return false;
+}
+
+int CMazeGenerator::getMainPathLenght() const {
+	
+	return _mainPathLength;
 }
 
 //>-------------------Random Generator------------------
