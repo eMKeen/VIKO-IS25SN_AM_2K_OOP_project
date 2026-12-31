@@ -4,6 +4,7 @@
 #include "player.h"
 #include "graphics.h"
 #include "game.h"
+#include "input.h"
 
 //>---------------------TESTING---------------------
 #include <chrono>

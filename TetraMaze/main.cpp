@@ -118,42 +118,60 @@ int main() {
     CPlayer _player(_maze);
     CCamera _camera(_player.getPosition());
     CRender _render(_maze, _player, _camera);
+    CInput _input;
 
     _render.draw();
 
-    Sleep(1000);
-    system("cls");
+    bool _running = true;
 
-    _player.move(EDirection::RIGHT);
-    _camera.update(_player.getPosition());
-    _render.draw();
+    while (_running) {
 
-    Sleep(1000);
-    system("cls");
+        const EKey _key = _input.readKey();
+        bool _moved = false;
 
-    _player.move(EDirection::UP);
-    _camera.update(_player.getPosition());
-    _render.draw();
+        switch (_key) {
+        case EKey::UP:
+            _moved = _player.move(EDirection::UP);
+            break;
+        case EKey::RIGHT:
+            _moved = _player.move(EDirection::RIGHT);
+            break;
+        case EKey::DOWN:
+            _moved = _player.move(EDirection::DOWN);
+            break;
+        case EKey::LEFT:
+            _moved = _player.move(EDirection::LEFT);
+            break;
+        case EKey::ESC:
+            _running = false;
+            break;
+        default:
+            break;
+        }
 
-    Sleep(1000);
-    system("cls");
+        if (_moved) {
 
-    _player.move(EDirection::DOWN);
-    _camera.update(_player.getPosition());
-    _render.draw();
+            _camera.update(_player.getPosition());
 
-    Sleep(1000);
-    system("cls");
+            system("cls");
 
-    _player.move(EDirection::LEFT);
-    _camera.update(_player.getPosition());
-    _render.draw();
+            _render.draw();
 
-    cout << endl;
-    cout << endl;
+            cout << endl;
+            cout << "Žaidejo X: " << _player.getPosition()._x << " Y: "
+                << _player.getPosition()._y << endl;
+            cout << "Atlikta žingsnių: "
+                << _player.getSteps() << endl;
 
-    cout << "Žaidejo X: " << _player.getPosition()._x << " Y: " << _player.getPosition()._y << endl;
-    cout << "Kamera X: " << _camera.getPosition()._x << " Y: " << _camera.getPosition()._y << endl;
+            if (_player.isFinished()) {
+                cout << "Labirintas įveiktas!" << endl;
+                _running = false;
+            }
+        }
+
+        Sleep(10);
+
+    }
 
 
 		return 0;
