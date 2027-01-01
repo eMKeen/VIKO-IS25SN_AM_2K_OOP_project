@@ -103,6 +103,9 @@ int main() {
 
 
     */
+
+
+    
     int _globalX = 200;
     int _globalY = 100;
 
@@ -115,64 +118,94 @@ int main() {
         return 1;
     }
 
+
+
     CPlayer _player(_maze);
     CCamera _camera(_player.getPosition());
     CRender _render(_maze, _player, _camera);
     CInput _input;
+    CTimer _timer;
+
+
+
+    CMenu _pauseMenu("Žaidimas sustabdytas", {
+        "Tęsti",
+        "Žaisti iš naujo",
+        "Nutraukti žaidimą"
+        });
+
+    CMenuRender _pauseMenuRender(_pauseMenu);
 
     _render.draw();
 
-    bool _running = true;
+    Sleep(2000);
 
-    while (_running) {
+    _pauseMenuRender.draw(_render.getSize());
 
-        const EKey _key = _input.readKey();
-        bool _moved = false;
+    Sleep(2000);
 
-        switch (_key) {
-        case EKey::UP:
-            _moved = _player.move(EDirection::UP);
-            break;
-        case EKey::RIGHT:
-            _moved = _player.move(EDirection::RIGHT);
-            break;
-        case EKey::DOWN:
-            _moved = _player.move(EDirection::DOWN);
-            break;
-        case EKey::LEFT:
-            _moved = _player.move(EDirection::LEFT);
-            break;
-        case EKey::ESC:
-            _running = false;
-            break;
-        default:
-            break;
-        }
+    _pauseMenu.moveDown();
 
-        if (_moved) {
+    _pauseMenuRender.draw(_render.getSize());
 
-            _camera.update(_player.getPosition());
+    Sleep(2000);
 
-            system("cls");
+    _render.draw();
 
-            _render.draw();
+    //bool _running = true;
+    //int _lastSecond = 0;
+    //_timer.start();
 
-            cout << endl;
-            cout << "Žaidejo X: " << _player.getPosition()._x << " Y: "
-                << _player.getPosition()._y << endl;
-            cout << "Atlikta žingsnių: "
-                << _player.getSteps() << endl;
+    //while (_running) {
 
-            if (_player.isFinished()) {
-                cout << "Labirintas įveiktas!" << endl;
-                _running = false;
-            }
-        }
+    //    const EKey _key = _input.readKey();
+    //    bool _moved = false;
 
-        Sleep(10);
+    //    switch (_key) {
+    //    case EKey::UP:
+    //        _moved = _player.move(EDirection::UP);
+    //        break;
+    //    case EKey::RIGHT:
+    //        _moved = _player.move(EDirection::RIGHT);
+    //        break;
+    //    case EKey::DOWN:
+    //        _moved = _player.move(EDirection::DOWN);
+    //        break;
+    //    case EKey::LEFT:
+    //        _moved = _player.move(EDirection::LEFT);
+    //        break;
+    //    case EKey::ESC:
+    //        _running = false;
+    //        break;
+    //    default:
+    //        break;
+    //    }
 
-    }
+    //    if (_moved) {
 
+    //        _camera.update(_player.getPosition());
+    //        _render.draw();
+
+    //        if (_player.isFinished()) {
+    //            cout << "Labirintas įveiktas!" << endl;
+    //            _running = false;
+    //            _timer.stop();
+    //        }
+    //    }
+
+    //    const int _currentSecond = _timer.getElapsedTime();
+
+    //    if (_moved || _currentSecond != _lastSecond) {
+
+    //        _render.drawInfo(_timer.getTime());
+
+    //        _lastSecond = _currentSecond;
+
+    //    }
+
+    //    Sleep(10);
+
+    //}
 
 		return 0;
 }
